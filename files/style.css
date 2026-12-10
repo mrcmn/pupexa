@@ -1,0 +1,19 @@
+/* This file is managed by Puppet (source: pupexa/files/style.css) */
+
+body {
+  font-family: Arial, Helvetica, sans-serif;
+  margin: 3em;
+  color: #333333;
+  background-color: #f5f5f5;
+}
+
+h1 {
+  color: #1a4f8b;
+}
+
+.maintenance {
+  padding: 1em;
+  font-weight: bold;
+  color: #ffffff;
+  background-color: #c0392b;
+}

@@ -1,0 +1,20 @@
+<%- |
+  String  $webcontent,
+  Boolean $maintenance
+| -%>
+<!DOCTYPE html>
+<!-- This file is managed by Puppet (template: pupexa/templates/webpage.html.epp) -->
+<html>
+  <head>
+    <title>PupExa</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <h1><%= $webcontent %></h1>
+    <p>Node: <%= $facts['networking']['fqdn'] %></p>
+    <p>Operating system: <%= $facts['os']['name'] %> <%= $facts['os']['release']['full'] %></p>
+<% if $maintenance { -%>
+    <p class="maintenance">This node is in maintenance mode.</p>
+<% } -%>
+  </body>
+</html>

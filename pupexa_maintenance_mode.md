@@ -106,20 +106,45 @@ puppet facts show pupexa_maintenance_mode
 All facts are available in the `$facts` hash. You read a fact with
 `$facts['<name>']`.
 
-The following example prints a message during the agent run when the node
-is in maintenance mode:
+This module uses the fact in two places:
+
+1. The profile `pupexa::profile::maintenance` prints a message during the
+   agent run.
+2. The webpage profiles show a red notice on the web page
+   (see [Show maintenance mode on the web page](#show-maintenance-mode-on-the-web-page)).
+
+Both are part of the role `pupexa::role::webapp`, so you do not need to
+classify anything extra.
+
+### Print a message during the agent run
+
+The profile lives in `manifests/profile/maintenance.pp`:
 
 ```puppet
-class pupexa {
-  # Check our custom fact
+class pupexa::profile::maintenance {
+
   if $facts['pupexa_maintenance_mode'] {
-    # Runs only when the maintenance file exists
+    # notify only prints a message in the agent run output.
+    # It does not change anything on the node.
     notify { "${trusted['certname']} is in maintenance mode": }
   }
 }
 ```
 
-What happens here, step by step:
+The role `manifests/role/webapp.pp` includes it for every operating system:
+
+```puppet
+class pupexa::role::webapp {
+  # Works on all operating systems, so it is outside of the case statement
+  include pupexa::profile::maintenance
+
+  case $facts['os']['family'] {
+    ...
+  }
+}
+```
+
+What happens in the profile, step by step:
 
 1. `$facts['pupexa_maintenance_mode']` reads the value of our fact
    (`true` or `false`).
@@ -142,6 +167,70 @@ What happens here, step by step:
 
 4. Delete the maintenance file and run the agent again.
    The message is gone.
+
+### Show maintenance mode on the web page
+
+The web page of this module is built from a **template**:
+`templates/webpage.html.epp`. A template is a text file with placeholders
+and simple logic. Puppet fills in the values on every agent run.
+
+This part of the template shows the red notice only in maintenance mode:
+
+```epp
+<% if $maintenance { -%>
+    <p class="maintenance">This node is in maintenance mode.</p>
+<% } -%>
+```
+
+The profiles `pupexa::profile::lin_webpage` (Apache) and
+`pupexa::profile::win_webpage` (IIS) render the template and pass the
+value of our fact to it:
+
+```puppet
+file { $weblocation:
+  ensure  => file,
+  content => epp('pupexa/webpage.html.epp', {
+    'webcontent'  => $webcontent,
+    'maintenance' => $facts['pupexa_maintenance_mode'] == true,
+  }),
+}
+```
+
+- `epp('pupexa/webpage.html.epp', {...})` means: take the file
+  `webpage.html.epp` from the `templates/` directory of the module `pupexa`
+  and fill in the values from the hash.
+- `== true` makes sure the template always gets `true` or `false`,
+  even if the fact is missing on a node.
+
+The same profiles also copy a stylesheet to the web server. This is a
+**static file** from the `files/` directory. Puppet copies it as it is,
+without any placeholders:
+
+```puppet
+file { $webcss:
+  ensure => file,
+  source => 'puppet:///modules/pupexa/style.css',
+}
+```
+
+`puppet:///modules/pupexa/style.css` points to `files/style.css` in this
+module. Note that the path does **not** contain `files/`.
+
+**Three ways to fill a file**, all used in this module:
+
+| Way | Where the content comes from | Example in this module |
+|-----|------------------------------|------------------------|
+| `content => $variable` | Hiera data (`data/`) | the heading text `webcontent` |
+| `source => 'puppet:///modules/...'` | a static file (`files/`) | `style.css` |
+| `content => epp(...)` | a template with placeholders and logic (`templates/`) | `index.html` |
+
+**See it in the browser:**
+
+1. Create the maintenance file (see above) and run the agent.
+2. Open the web page of the node: `http://<your-node-name>/`
+3. You see a red notice: *This node is in maintenance mode.*
+4. Delete the maintenance file, run the agent again and reload the page.
+   The notice is gone.
 
 ## Switch maintenance mode with tasks
 
@@ -247,8 +336,8 @@ Get-Content C:\ProgramData\pupexa\maintenance       # -> Kernel update
 
 **In the PE console**, the new fact value appears only **after the next
 agent run**. The task changes the node, but it does not report new facts
-to the Puppet server. The same is true for the `notify` message from the
-manifest.
+to the Puppet server. The same is true for the `notify` message and for
+the web page.
 
 So after running the task:
 
@@ -257,11 +346,13 @@ So after running the task:
    `pupexa_maintenance_mode` is now `true`.
 3. Open the report of that agent run: it contains the message
    `<your-node-name> is in maintenance mode`.
+4. Open the web page of the node: it shows the red maintenance notice.
 
 That is the full cycle:
 
 ```text
 Task changes the node  ->  Fact detects the change  ->  Manifest reacts
+                                                        (message + web page)
 ```
 
 ## Troubleshooting
