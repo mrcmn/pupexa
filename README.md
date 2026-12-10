@@ -55,6 +55,8 @@ classes:
   - pupexa::role::webapp
 ```
 
+This example contains an example custom fact and two example tasks: See [pupexa_maintenance_mode.md](pupexa_maintenance_mode.md) for the custom fact exercise.
+
 ## Firewall handling on Linux
 
 The profile `pupexa::profile::lin_firewall` uses `puppetlabs-firewall` (iptables) for Debian and RedHat family systems. With the `true` settings it includes the `firewall` class, which on the RedHat family **stops and disables firewalld**. Ports that were opened through firewalld are then no longer active.

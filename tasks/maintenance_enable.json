@@ -1,0 +1,13 @@
+{
+  "description": "Puts the node into maintenance mode by creating the maintenance file. The reason is written into the file.",
+  "parameters": {
+    "reason": {
+      "description": "Why the node is in maintenance mode, e.g. 'Kernel update'.",
+      "type": "String[1]"
+    }
+  },
+  "implementations": [
+    { "name": "maintenance_enable.sh",  "requirements": ["shell"] },
+    { "name": "maintenance_enable.ps1", "requirements": ["powershell"] }
+  ]
+}

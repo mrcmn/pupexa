@@ -1,0 +1,8 @@
+{
+  "description": "Ends maintenance mode by deleting the maintenance file.",
+  "parameters": {},
+  "implementations": [
+    { "name": "maintenance_disable.sh",  "requirements": ["shell"] },
+    { "name": "maintenance_disable.ps1", "requirements": ["powershell"] }
+  ]
+}
