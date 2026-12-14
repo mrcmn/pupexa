@@ -1,17 +1,17 @@
 # Puppet Enterprise 2026 on Ubuntu 26.04 with Multipass (Hyper-V)
 
-Version 1.1 · As of 13 November 2026 · Marc
+Version 1.2 · As of 14 December 2026 · Marc
 
 ## Overview
 
-At the end, a Windows 11 machine runs an Ubuntu 26.04 VM with Puppet Enterprise (PE) 2026.0.1 as the primary server, plus an optional second VM as a Puppet agent. The VMs are created by Canonical Multipass, which uses Hyper-V as its hypervisor on Windows.
+At the end, a Windows 11 machine runs an Ubuntu 26.04 VM with Puppet Enterprise (PE) 2026.0.3 as the primary server, plus an optional second VM as a Puppet agent. The VMs are created by Canonical Multipass, which uses Hyper-V as its hypervisor on Windows.
 
 | Component | Version | Role |
 | --- | --- | --- |
 | Windows 11 Pro or Enterprise | current | Host with Hyper-V |
 | [Multipass](https://ubuntu.com/server/docs/how-to/virtualisation/multipass/) | current | creates and manages the VMs |
 | Ubuntu | 26.04 LTS ("Resolute Raccoon") | Operating system of the VMs |
-| [Puppet Enterprise](https://www.puppet.com/releases/202601) | 2026.0.1 (Puppet Core 9) | Primary server with console and PuppetDB |
+| [Puppet Enterprise](https://www.puppet.com/releases/202603) | 2026.0.3 (Puppet Core 9) | Primary server with console and PuppetDB |
 
 Time required: about 45–60 minutes, roughly 20 of them for the PE installer. All commands can be copied as they are.
 
@@ -21,10 +21,10 @@ You need Windows 11 Pro or Enterprise with administrator rights, internet access
 
 | VM | CPUs | RAM | Disk | Rationale |
 | --- | --- | --- | --- | --- |
-| pe1 (primary) | 4 | 10 GB | 60 GB | For trial use, Puppet specifies at least 2 cores, 8 GB RAM, 20 GB for /opt and 24 GB for /var ([hardware requirements](https://help.puppet.com/pe/2025.7/topics/hardware_requirements_standard.htm)); some headroom makes the console more responsive |
+| pe1 (primary) | 4 | 10 GB | 60 GB | For trial use, Puppet specifies at least 2 cores, 8 GB RAM, 20 GB for /opt and 24 GB for /var ([hardware requirements](https://help.puppet.com/pe/current/topics/hardware_requirements_standard.htm)); some headroom makes the console more responsive |
 | ubu1 (agent) | 1 | 2 GB | 10 GB | enough for a simple agent |
 
-**License:** PE can manage [up to 10 nodes free of charge and without a license key](https://help.puppet.com/pe/2023.8/topics/purchasing_and_installing_a_license_key.htm). Without a license you only get agent packages for the operating system the primary runs on. That is not a problem for this guide, because all VMs use Ubuntu 26.04.
+**License:** PE can manage [up to 10 nodes free of charge and without a license key](https://help.puppet.com/pe/current/topics/purchasing_and_installing_a_license_key.htm). Without a license you only get agent packages for the operating system the primary runs on. That is not a problem for this guide, because all VMs use Ubuntu 26.04.
 
 **VirtualBox users:** Hyper-V and the Windows security feature "Memory integrity" (VBS/HVCI) stay enabled. VirtualBox will then only run in its slower compatibility mode. Multipass is not affected.
 
@@ -119,7 +119,7 @@ Every VM gets a second network adapter on an internal Hyper-V switch with a stat
 | pe1 (primary) | pe1.lab | 192.168.50.11 |
 | pe2 (secondary, reserved for later) | pe2.lab | 192.168.50.12 |
 | ubu1 (agent) | ubu1.lab | 192.168.50.21 |
-| git1 (GitLab, separate guide) | git1.lab | 192.168.50.31 |
+| git1 (GitLab, [separate guide](02-GitLab-CodeManager-Multipass.md)) | git1.lab | 192.168.50.31 |
 
 Further agents continue with `ubu2.lab` = 192.168.50.22 and so on.
 
@@ -200,10 +200,10 @@ ping 192.168.50.11
 
 The installation package is downloaded directly inside the VM; no login is needed for the primary. By downloading it you accept the PE license terms. All commands run in the VM's shell (`multipass shell pe1`).
 
-1. Set the version and download the package and its signature ([download page 2026.0.1](https://www.puppet.com/releases/202601)):
+1. Set the version and download the package and its signature ([download page 2026.0.3](https://www.puppet.com/releases/202603)):
 
 ```bash
-PE_VERSION=2026.0.1
+PE_VERSION=2026.0.3
 PE_NAME=puppet-enterprise-${PE_VERSION}-ubuntu-26.04-amd64
 cd ~
 wget https://pm.puppetlabs.com/puppet-enterprise/${PE_VERSION}/${PE_NAME}.tar.gz
@@ -422,12 +422,13 @@ Most problems concern missing hosts entries, the second network adapter or insuf
 ## Sources
 
 - [PE 2026.0 release notes](https://help.puppet.com/pe/current/topics/release-notes-pe-x-0.htm) – Ubuntu 26.04 as primary platform, database-backed CA
-- [PE 2026.0.1 downloads](https://www.puppet.com/releases/202601) – package names and download URLs
+- [PE 2026.0.3 release notes](https://help.puppet.com/pe/current/topics/release-notes-pe-x-3.htm) – fixes and security updates in the version used here
+- [PE 2026.0.3 downloads](https://www.puppet.com/releases/202603) – package names and download URLs
 - [PE: Install using the installer tarball](https://help.puppet.com/pe/current/topics/install-pe-using-installer-tarball.htm)
 - [PE: Verify the installation package](https://help.puppet.com/pe/current/topics/download_and_verify_the_installation_package.htm)
 - [PE: Log in to the console](https://help.puppet.com/pe/current/topics/complete_install_log_in.htm)
-- [PE: License and trial use](https://help.puppet.com/pe/2023.8/topics/purchasing_and_installing_a_license_key.htm)
-- [PE: Hardware requirements for standard installations (2025.7)](https://help.puppet.com/pe/2025.7/topics/hardware_requirements_standard.htm)
+- [PE: License and trial use](https://help.puppet.com/pe/current/topics/purchasing_and_installing_a_license_key.htm)
+- [PE: Hardware requirements for standard installations](https://help.puppet.com/pe/current/topics/hardware_requirements_standard.htm)
 - [Ubuntu Server: Create VMs with Multipass](https://ubuntu.com/server/docs/how-to/virtualisation/multipass/)
 - [Multipass on Windows: networking and troubleshooting](https://discourse.ubuntu.com/t/13694)
 - [Multipass: Installation (Canonical)](https://canonical.com/multipass/install)

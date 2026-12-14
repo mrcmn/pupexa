@@ -1,23 +1,23 @@
 # GitLab CE and Code Manager for PE 2026 with Multipass (Hyper-V)
 
-Version 1.1 · As of 8 December 2026 · Marc
+Version 1.2 · As of 14 December 2026 · Marc
 
 ## Overview
 
-This guide extends the [PE 2026 Multipass guide](PE2026-Multipass-Guide-v1.1-EN.md). At the end, a second Ubuntu 26.04 VM `git1` with GitLab Community Edition (CE) runs alongside `pe1`. It holds a control repository from which Puppet Enterprise's Code Manager deploys the Puppet environments. A push to GitLab automatically triggers the deployment on `pe1` through a webhook.
+This guide extends the [PE 2026 Multipass guide](01-PE2026-Multipass-Guide.md). At the end, a second Ubuntu 26.04 VM `git1` with GitLab Community Edition (CE) runs alongside `pe1`. It holds a control repository from which Puppet Enterprise's Code Manager deploys the Puppet environments. A push to GitLab automatically triggers the deployment on `pe1` through a webhook.
 
 | Component | Version | Role |
 | --- | --- | --- |
 | Multipass on Hyper-V | current | creates and manages the VMs |
 | Ubuntu | 26.04 LTS ("Resolute Raccoon") | Operating system of the VMs |
 | [GitLab CE](https://docs.gitlab.com/install/package/ubuntu) | current, 19.3 or later | Git server for the control repository |
-| Puppet Enterprise | 2026.0.1 | Primary server with Code Manager |
+| Puppet Enterprise | 2026.0.3 | Primary server with Code Manager |
 
 Time required: about 60 minutes, roughly 10–15 of them for the GitLab installation.
 
 ## Prerequisites
 
-The [PE 2026 Multipass guide](PE2026-Multipass-Guide-v1.1-EN.md) is completed up to and including step 5: Multipass is running, the internal switch `PuppetLab` exists, `pe1.lab` is installed and the console is reachable.
+The [PE 2026 Multipass guide](01-PE2026-Multipass-Guide.md) is completed up to and including step 5: Multipass is running, the internal switch `PuppetLab` exists, `pe1.lab` is installed and the console is reachable.
 
 | VM | CPUs | RAM | Disk | Rationale |
 | --- | --- | --- | --- | --- |
@@ -346,5 +346,5 @@ This setup deliberately uses relaxed settings for a local, isolated lab: HTTP in
 - [GitLab: Supported platforms (Ubuntu 26.04 from 19.3)](https://docs.gitlab.com/install/package/)
 - [GitLab: Installation requirements](https://docs.gitlab.com/install/requirements)
 - [PE: Enable Code Manager](https://help.puppet.com/pe/current/topics/enable_code_manager_getting_started.htm)
-- [PE: Configure Code Manager (parameters, tests)](https://puppet.com/docs/pe/2025.0/code_mgr_config)
+- [PE: Configure Code Manager (parameters, tests)](https://help.puppet.com/pe/current/topics/code_mgr_config.htm)
 - [Puppet control-repo (template)](https://github.com/puppetlabs/control-repo)
