@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Puppet Enterprise Essentials – PupExa Workshop Handout</title>
+<style>
+  :root {
+    --ink: #1f2933;
+    --muted: #52606d;
+    --line: #d9e2ec;
+    --bg-soft: #f5f7fa;
+    --accent: #1a4f8b;
+    --accent-soft: #e3edf8;
+    --l1: #fff4e5;  --l1-line: #e8a33d;
+    --l2: #e3edf8;  --l2-line: #1a4f8b;
+    --l3: #e6f4ea;  --l3-line: #2f8a4c;
+    --l4: #f3e8fd;  --l4-line: #7b3fb5;
+    --code-bg: #f0f3f7;
+  }
+  * { box-sizing: border-box; }
+  html { font-size: 15px; }
+  body {
+    margin: 0;
+    font-family: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    color: var(--ink);
+    line-height: 1.55;
+    background: #ffffff;
+  }
+  .page { max-width: 920px; margin: 0 auto; padding: 2.5rem 1.75rem 3rem; }
+
+  header.title {
+    border-bottom: 3px solid var(--accent);
+    padding-bottom: 1.1rem;
+    margin-bottom: 1.6rem;
+  }
+  header.title .kicker {
+    text-transform: uppercase; letter-spacing: .08em;
+    font-size: .78rem; font-weight: 600; color: var(--accent);
+  }
+  header.title h1 { margin: .25rem 0 .4rem; font-size: 2rem; line-height: 1.2; }
+  header.title p { margin: 0; color: var(--muted); }
+
+  nav.toc {
+    background: var(--bg-soft); border: 1px solid var(--line); border-radius: 8px;
+    padding: .9rem 1.2rem; margin-bottom: 2rem;
+  }
+  nav.toc h2 { font-size: .85rem; text-transform: uppercase; letter-spacing: .06em; margin: 0 0 .4rem; color: var(--muted); }
+  nav.toc ol { margin: 0; padding-left: 1.3rem; columns: 2; column-gap: 2rem; }
+  nav.toc li { margin: .1rem 0; break-inside: avoid; }
+
+  section { margin: 0 0 2.2rem; }
+  h2 {
+    font-size: 1.35rem; margin: 0 0 .7rem; padding-top: .3rem;
+    display: flex; align-items: baseline; gap: .6rem;
+  }
+  h2 .num {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-width: 1.8rem; height: 1.8rem; border-radius: 50%;
+    background: var(--accent); color: #fff; font-size: .95rem; flex-shrink: 0;
+  }
+  h3 { font-size: 1.05rem; margin: 1.2rem 0 .4rem; }
+  p { margin: .5rem 0; }
+  ul, ol { margin: .4rem 0 .6rem; padding-left: 1.4rem; }
+  li { margin: .2rem 0; }
+  a { color: var(--accent); }
+  code, pre { font-family: Consolas, "SFMono-Regular", Menlo, monospace; font-size: .88em; }
+  code { background: var(--code-bg); padding: .05rem .3rem; border-radius: 4px; }
+  pre {
+    background: var(--code-bg); border: 1px solid var(--line); border-radius: 6px;
+    padding: .7rem .9rem; overflow-x: auto; line-height: 1.4; margin: .5rem 0 .8rem;
+  }
+  pre code { background: none; padding: 0; }
+
+  table { width: 100%; border-collapse: collapse; margin: .5rem 0 .9rem; font-size: .93rem; }
+  th, td { text-align: left; vertical-align: top; padding: .45rem .6rem; border-bottom: 1px solid var(--line); }
+  th { background: var(--bg-soft); font-weight: 600; }
+
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .card {
+    border: 1px solid var(--line); border-radius: 8px; padding: .8rem 1rem; background: #fff;
+  }
+  .card h4 { margin: 0 0 .35rem; font-size: 1rem; }
+  .card p, .card ul { font-size: .94rem; }
+
+  .pupexa, .docs {
+    border-left: 4px solid; border-radius: 0 6px 6px 0;
+    padding: .55rem .9rem; margin: .8rem 0; font-size: .93rem;
+  }
+  .pupexa { border-color: var(--l3-line); background: var(--l3); }
+  .docs   { border-color: var(--accent);   background: var(--accent-soft); }
+  .pupexa strong:first-child, .docs strong:first-child { display: block; margin-bottom: .15rem; }
+  .pupexa ul, .docs ul { margin: .2rem 0 0; }
+
+  .note { color: var(--muted); font-size: .9rem; }
+
+  figure { margin: .8rem 0 1rem; }
+  figure svg { width: 100%; height: auto; display: block; }
+  figcaption { font-size: .88rem; color: var(--muted); margin-top: .4rem; }
+
+  .flow { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; margin: .5rem 0 .8rem; }
+  .flow span.step {
+    background: var(--accent-soft); border: 1px solid #b9cde6; border-radius: 6px;
+    padding: .25rem .6rem; font-size: .9rem;
+  }
+  .flow span.arrow { color: var(--muted); }
+
+  footer { border-top: 1px solid var(--line); padding-top: 1rem; margin-top: 2.5rem; color: var(--muted); font-size: .88rem; }
+
+  @media (max-width: 700px) {
+    nav.toc ol { columns: 1; }
+    .two-col { grid-template-columns: 1fr; }
+  }
+
+  @media print {
+    @page { size: A4; margin: 15mm 14mm; }
+    html { font-size: 10.5pt; }
+    .page { max-width: none; padding: 0; }
+    a { color: var(--ink); text-decoration: none; }
+    a[href^="http"]::after { content: " (" attr(href) ")"; font-size: .78em; color: var(--muted); word-break: break-all; }
+    nav.toc a::after, .no-url::after { content: none !important; }
+    section { break-inside: auto; }
+    h2, h3 { break-after: avoid; }
+    figure, table, pre, .card, .pupexa, .docs { break-inside: avoid; }
+    .print-break { break-before: page; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+<header class="title">
+  <div class="kicker">PupExa Workshop · Handout</div>
+  <h1>Puppet Enterprise Essentials</h1>
+  <p>A short overview of the topics shown in the example module
+    <a href="https://github.com/mrcmn/pupexa">PupExa</a>, with links to the
+    examples and to the official documentation at
+    <a href="https://help.puppet.com/">help.puppet.com</a>.</p>
+</header>
+
+<nav class="toc">
+  <h2>Contents</h2>
+  <ol>
+    <li><a href="#architecture">Architecture of a PE installation</a></li>
+    <li><a href="#modules-tasks">Modules (desired state) vs. tasks</a></li>
+    <li><a href="#repos">Module repo vs. control repo</a></li>
+    <li><a href="#data-manifests">Data vs. manifests</a></li>
+    <li><a href="#classes-resources">Classes vs. resources</a></li>
+    <li><a href="#roles-profiles">Roles vs. profiles</a></li>
+    <li><a href="#hiera">How Hiera works</a></li>
+    <li><a href="#facts">Custom facts vs. trusted facts</a></li>
+    <li><a href="#lab">Build your own PE test lab</a></li>
+    <li><a href="#training">Official training</a></li>
+  </ol>
+</nav>
+
+<!-- 1 ─────────────────────────────────────────────────────────── -->
+<section id="architecture">
+  <h2><span class="num">1</span>Architecture of a PE installation</h2>
+  <p>Puppet Enterprise (PE) is a set of services that work together. The diagram
+    shows a larger installation in four layers: where the code lives, the central
+    control plane, the compile layer, and the managed nodes.</p>
+
+  <figure>
+    <svg viewBox="0 0 960 640" xmlns="http://www.w3.org/2000/svg" role="img"
+         aria-label="Four-layer diagram: GitLab, primary and replica, three compilers behind a load balancer, and agents">
+      <defs>
+        <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0,0 L10,5 L0,10 z" fill="#52606d"/>
+        </marker>
+        <style>
+          .band-label { font: 700 13px 'Segoe UI', Arial, sans-serif; fill: #52606d; letter-spacing: .04em; }
+          .band-sub   { font: 12px 'Segoe UI', Arial, sans-serif; fill: #7b8794; }
+          .box-title  { font: 700 15px 'Segoe UI', Arial, sans-serif; fill: #1f2933; }
+          .box-text   { font: 12px 'Segoe UI', Arial, sans-serif; fill: #3e4c59; }
+          .edge       { stroke: #52606d; stroke-width: 1.6; fill: none; }
+          .edge-dash  { stroke: #52606d; stroke-width: 1.6; fill: none; stroke-dasharray: 6 4; }
+          .edge-label { font: 600 11.5px 'Segoe UI', Arial, sans-serif; fill: #1f2933; }
+          .pill       { fill: #ffffff; stroke: #cbd2d9; }
+        </style>
+      </defs>
+
+      <!-- Bands -->
+      <rect x="0" y="0"   width="960" height="120" fill="#fff4e5"/>
+      <rect x="0" y="120" width="960" height="175" fill="#e3edf8"/>
+      <rect x="0" y="295" width="960" height="200" fill="#e6f4ea"/>
+      <rect x="0" y="495" width="960" height="145" fill="#f3e8fd"/>
+      <line x1="0" y1="120" x2="960" y2="120" stroke="#ffffff" stroke-width="3"/>
+      <line x1="0" y1="295" x2="960" y2="295" stroke="#ffffff" stroke-width="3"/>
+      <line x1="0" y1="495" x2="960" y2="495" stroke="#ffffff" stroke-width="3"/>
+
+      <text x="16" y="26"  class="band-label">LAYER 1 · CODE</text>
+      <text x="16" y="44"  class="band-sub">Version control</text>
+      <text x="16" y="146" class="band-label">LAYER 2 · CONTROL PLANE</text>
+      <text x="16" y="164" class="band-sub">Primary + replica</text>
+      <text x="16" y="321" class="band-label">LAYER 3 · COMPILE</text>
+      <text x="16" y="339" class="band-sub">Scales catalog compilation</text>
+      <text x="16" y="521" class="band-label">LAYER 4 · MANAGED NODES</text>
+      <text x="16" y="539" class="band-sub">Puppet agents</text>
+
+      <!-- Layer 1 -->
+      <rect x="215" y="40" width="170" height="62" rx="8" fill="#ffffff" stroke="#e8a33d" stroke-width="1.5"/>
+      <text x="300" y="66" text-anchor="middle" class="box-title">Admin / Dev</text>
+      <text x="300" y="86" text-anchor="middle" class="box-text">Git client · browser</text>
+
+      <rect x="520" y="32" width="300" height="76" rx="8" fill="#ffffff" stroke="#e8a33d" stroke-width="1.5"/>
+      <text x="670" y="58" text-anchor="middle" class="box-title">GitLab</text>
+      <text x="670" y="77" text-anchor="middle" class="box-text">control repo (branches = environments)</text>
+      <text x="670" y="94" text-anchor="middle" class="box-text">module repos, e.g. pupexa</text>
+
+      <path d="M385 71 L516 71" class="edge" marker-end="url(#arr)"/>
+      <rect x="415" y="52" width="70" height="18" rx="9" class="pill"/>
+      <text x="450" y="65" text-anchor="middle" class="edge-label">git push</text>
+
+      <!-- Layer 2 -->
+      <rect x="150" y="180" width="380" height="100" rx="8" fill="#ffffff" stroke="#1a4f8b" stroke-width="2"/>
+      <text x="340" y="204" text-anchor="middle" class="box-title">Primary server</text>
+      <text x="340" y="224" text-anchor="middle" class="box-text">Puppet Server · Certificate Authority · Console</text>
+      <text x="340" y="242" text-anchor="middle" class="box-text">Code Manager + file sync · Orchestrator</text>
+      <text x="340" y="260" text-anchor="middle" class="box-text">PuppetDB · PostgreSQL · RBAC · Classifier</text>
+
+      <rect x="640" y="180" width="270" height="100" rx="8" fill="#ffffff" stroke="#1a4f8b" stroke-width="1.5" stroke-dasharray="7 4"/>
+      <text x="775" y="206" text-anchor="middle" class="box-title">Replica</text>
+      <text x="775" y="226" text-anchor="middle" class="box-text">Disaster recovery copy</text>
+      <text x="775" y="244" text-anchor="middle" class="box-text">PuppetDB · console data · code</text>
+      <text x="775" y="262" text-anchor="middle" class="box-text">can be promoted to primary</text>
+
+      <path d="M530 230 L636 230" class="edge-dash" marker-end="url(#arr)"/>
+      <rect x="546" y="210" width="76" height="18" rx="9" class="pill"/>
+      <text x="584" y="223" text-anchor="middle" class="edge-label">replication</text>
+
+      <!-- Admin -> console -->
+      <path d="M260 102 L260 176" class="edge" marker-end="url(#arr)"/>
+      <rect x="268" y="130" width="72" height="18" rx="9" class="pill"/>
+      <text x="304" y="143" text-anchor="middle" class="edge-label">HTTPS 443</text>
+
+      <!-- GitLab <-> primary -->
+      <path d="M650 108 L520 176" class="edge" marker-end="url(#arr)"/>
+      <rect x="608" y="128" width="98" height="18" rx="9" class="pill"/>
+      <text x="657" y="141" text-anchor="middle" class="edge-label">webhook :8170</text>
+      <path d="M450 176 L580 108" class="edge-dash" marker-end="url(#arr)"/>
+      <rect x="394" y="128" width="104" height="18" rx="9" class="pill"/>
+      <text x="446" y="141" text-anchor="middle" class="edge-label">r10k fetch (Git)</text>
+
+      <!-- Layer 3: compilers -->
+      <rect x="150" y="352" width="200" height="70" rx="8" fill="#ffffff" stroke="#2f8a4c" stroke-width="1.5"/>
+      <text x="250" y="376" text-anchor="middle" class="box-title">Compiler 1</text>
+      <text x="250" y="395" text-anchor="middle" class="box-text">Puppet Server · PuppetDB</text>
+      <text x="250" y="411" text-anchor="middle" class="box-text">PCP broker · file sync client</text>
+
+      <rect x="380" y="352" width="200" height="70" rx="8" fill="#ffffff" stroke="#2f8a4c" stroke-width="1.5"/>
+      <text x="480" y="376" text-anchor="middle" class="box-title">Compiler 2</text>
+      <text x="480" y="395" text-anchor="middle" class="box-text">Puppet Server · PuppetDB</text>
+      <text x="480" y="411" text-anchor="middle" class="box-text">PCP broker · file sync client</text>
+
+      <rect x="610" y="352" width="200" height="70" rx="8" fill="#ffffff" stroke="#2f8a4c" stroke-width="1.5"/>
+      <text x="710" y="376" text-anchor="middle" class="box-title">Compiler 3</text>
+      <text x="710" y="395" text-anchor="middle" class="box-text">Puppet Server · PuppetDB</text>
+      <text x="710" y="411" text-anchor="middle" class="box-text">PCP broker · file sync client</text>
+
+      <!-- primary -> compilers -->
+      <path d="M340 280 L340 330" class="edge"/>
+      <path d="M250 330 L710 330" class="edge"/>
+      <path d="M250 330 L250 348" class="edge" marker-end="url(#arr)"/>
+      <path d="M480 330 L480 348" class="edge" marker-end="url(#arr)"/>
+      <path d="M710 330 L710 348" class="edge" marker-end="url(#arr)"/>
+      <rect x="560" y="302" width="270" height="18" rx="9" class="pill"/>
+      <text x="695" y="315" text-anchor="middle" class="edge-label">code (file sync) · CA proxy · data · orchestration</text>
+
+      <!-- load balancer -->
+      <rect x="330" y="448" width="300" height="34" rx="8" fill="#2f8a4c"/>
+      <text x="480" y="470" text-anchor="middle" class="box-title" style="fill:#ffffff">Load balancer</text>
+      <path d="M250 422 L250 436 L710 436 L710 422" class="edge"/>
+      <path d="M480 422 L480 448" class="edge"/>
+
+      <!-- Layer 4: agents -->
+      <rect x="150" y="560" width="150" height="56" rx="8" fill="#ffffff" stroke="#7b3fb5" stroke-width="1.5"/>
+      <text x="225" y="584" text-anchor="middle" class="box-title">Linux agent</text>
+      <text x="225" y="602" text-anchor="middle" class="box-text">web01 (Apache)</text>
+
+      <rect x="320" y="560" width="150" height="56" rx="8" fill="#ffffff" stroke="#7b3fb5" stroke-width="1.5"/>
+      <text x="395" y="584" text-anchor="middle" class="box-title">Linux agent</text>
+      <text x="395" y="602" text-anchor="middle" class="box-text">db01</text>
+
+      <rect x="490" y="560" width="150" height="56" rx="8" fill="#ffffff" stroke="#7b3fb5" stroke-width="1.5"/>
+      <text x="565" y="584" text-anchor="middle" class="box-title">Windows agent</text>
+      <text x="565" y="602" text-anchor="middle" class="box-text">web02 (IIS)</text>
+
+      <rect x="660" y="560" width="150" height="56" rx="8" fill="#ffffff" stroke="#7b3fb5" stroke-width="1.5"/>
+      <text x="735" y="584" text-anchor="middle" class="box-title">… more agents</text>
+      <text x="735" y="602" text-anchor="middle" class="box-text">Linux · Windows · macOS</text>
+
+      <path d="M225 560 L225 535 L735 535 L735 560" class="edge"/>
+      <path d="M395 535 L395 560" class="edge"/>
+      <path d="M565 535 L565 560" class="edge"/>
+      <path d="M480 535 L480 486" class="edge" marker-end="url(#arr)"/>
+      <rect x="500" y="500" width="310" height="18" rx="9" class="pill"/>
+      <text x="655" y="513" text-anchor="middle" class="edge-label">:8140 catalogs, facts, reports · :8142 tasks, Run Puppet</text>
+    </svg>
+    <figcaption>Simplified view of a large PE installation with disaster recovery.
+      A standard installation (like the workshop lab) runs everything from layers 2 and 3
+      on one primary server. For all ports and connections see
+      <a href="https://help.puppet.com/pe/current/topics/firewall_large.htm">Firewall configuration for large installations</a>.</figcaption>
+  </figure>
+
+  <div class="two-col">
+    <div class="card">
+      <h4>What does each component do?</h4>
+      <ul>
+        <li><strong>Primary server:</strong> the heart of PE. Signs agent certificates (CA), hosts the console, stores data in PuppetDB and runs Code Manager and the orchestrator.</li>
+        <li><strong>Replica:</strong> takes over if the primary fails and can be promoted to the new primary.</li>
+        <li><strong>Compilers:</strong> compile catalogs for the agents. Add more when you have more nodes.</li>
+        <li><strong>Load balancer:</strong> spreads the agents across the compilers.</li>
+        <li><strong>Agents:</strong> run on every managed node, send facts and apply their catalog.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4>Two flows to remember</h4>
+      <p><strong>Code flow:</strong></p>
+      <div class="flow">
+        <span class="step">git push</span><span class="arrow">→</span>
+        <span class="step">webhook</span><span class="arrow">→</span>
+        <span class="step">Code Manager</span><span class="arrow">→</span>
+        <span class="step">file sync to all servers</span>
+      </div>
+      <p><strong>Agent run</strong> (every 30 minutes by default):</p>
+      <div class="flow">
+        <span class="step">send facts</span><span class="arrow">→</span>
+        <span class="step">compile catalog</span><span class="arrow">→</span>
+        <span class="step">apply</span><span class="arrow">→</span>
+        <span class="step">send report</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="docs"><strong>Official documentation</strong>
+    <ul>
+      <li><a href="https://help.puppet.com/pe/current/topics/pe_architecture_overview.htm">PE software architecture</a> ·
+          <a href="https://help.puppet.com/pe/current/topics/supported_architectures.htm">Supported architectures</a></li>
+      <li><a href="https://help.puppet.com/pe/current/topics/install_compilers.htm">Install compilers</a> ·
+          <a href="https://help.puppet.com/pe/current/topics/dr_overview.htm">Disaster recovery</a></li>
+    </ul>
+  </div>
+</section>
+
+<!-- 2 ─────────────────────────────────────────────────────────── -->
+<section id="modules-tasks">
+  <h2><span class="num">2</span>Modules (desired state) vs. tasks</h2>
+  <p>Puppet offers two ways to change a node. <strong>Modules</strong> describe <em>what</em> a node should
+    look like, and Puppet keeps it that way. <strong>Tasks</strong> do <em>one thing, right now</em>.</p>
+
+  <table>
+    <tr><th></th><th>Modules (Puppet code)</th><th>Tasks</th></tr>
+    <tr><td><strong>Idea</strong></td><td>Desired state: “this package must be installed”</td><td>One-time action: “restart this service now”</td></tr>
+    <tr><td><strong>When does it run?</strong></td><td>Automatically on every agent run</td><td>Only when you start it (console, CLI, API, schedule)</td></tr>
+    <tr><td><strong>Language</strong></td><td>Puppet language (declarative)</td><td>Any script the node can run: Bash, PowerShell, Python, …</td></tr>
+    <tr><td><strong>Drift</strong></td><td>Detects and corrects manual changes</td><td>Does not watch the node afterwards</td></tr>
+    <tr><td><strong>Typical use</strong></td><td>Packages, config files, services, users</td><td>Diagnostics, restarts, patching, ad-hoc fixes</td></tr>
+  </table>
+
+  <p>A task is a script plus a small JSON file that describes its parameters. Both live in the
+    <code>tasks/</code> directory of a module. <strong>Plans</strong> combine several tasks and logic
+    into a workflow.</p>
+  <p class="note">Important: a task does not change the desired state. If a task changes something that Puppet
+    code manages, the next agent run sets it back.</p>
+
+  <h3>Working together with other tools</h3>
+  <ul>
+    <li><strong>Ansible:</strong> with the <em>Playbook Runner</em> (part of the Puppet Edge add-on), you can run existing Ansible playbooks and ad-hoc commands as tasks from the PE console. No need to rewrite them first.</li>
+    <li><strong>Terraform:</strong> Terraform creates the infrastructure, Puppet configures it. Bolt can read a Terraform state file as its inventory and run Terraform from a plan.</li>
+    <li><strong>CI/CD and ITSM:</strong> PE offers APIs and integrations, for example to trigger code deployments or Puppet runs from a pipeline.</li>
+  </ul>
+
+  <div class="pupexa"><strong>In PupExa</strong>
+    <ul>
+      <li>Desired state: <a href="https://github.com/mrcmn/pupexa/blob/production/manifests/profile/lin_webpage.pp">profile::lin_webpage</a> keeps the web page in the configured state.</li>
+      <li>Tasks: <a href="https://github.com/mrcmn/pupexa/tree/production/tasks">maintenance_enable / maintenance_disable</a>, with one script for Linux and one for Windows each.</li>
+    </ul>
+  </div>
+  <div class="docs"><strong>Official documentation</strong>
+    <ul>
+      <li><a href="https://help.puppet.com/pe/current/topics/orchestrating_puppet_and_tasks.htm">Orchestrating Puppet runs, tasks, and plans</a> ·
+          <a href="https://help.puppet.com/pe/current/topics/tasks_in_pe.htm">Tasks in PE</a> ·
+          <a href="https://help.puppet.com/pe/current/topics/running_plans_in_pe.htm">Running plans in PE</a></li>
+      <li><a href="https://help.puppet.com/pe/current/topics/run-a-task-using-playbook-runner.htm">Run a task using Playbook Runner</a> ·
+          <a href="https://help.puppet.com/bolt/current/topics/supported_plugins.htm">Bolt plugins (incl. Terraform)</a></li>
+    </ul>
+  </div>
+</section>
+
+<!-- 3 ─────────────────────────────────────────────────────────── -->
+<section id="repos">
+  <h2><span class="num">3</span>Module repo vs. control repo</h2>
+  <p>The <strong>control repo</strong> is the Git repository that Code Manager deploys. Each branch becomes a
+    Puppet environment (for example <code>production</code> or <code>development</code>).
+    A <strong>module repo</strong> holds exactly one module, which the control repo pulls in through its
+    <code>Puppetfile</code>.</p>
+
+  <div class="two-col">
+    <div class="card">
+      <h4>Control repo contains</h4>
+      <ul>
+        <li><code>Puppetfile</code>: which modules, from where, in which version</li>
+        <li><code>site-modules/</code>: roles and profiles of your organisation</li>
+        <li><code>data/</code> and <code>hiera.yaml</code>: environment data</li>
+        <li><code>manifests/site.pp</code>: the main manifest</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4>Put a module in its own repo when …</h4>
+      <ul>
+        <li>several control repos, teams or customers use it,</li>
+        <li>it needs its own versions and release cycle,</li>
+        <li>it has its own tests and CI pipeline,</li>
+        <li>it is shared publicly (GitHub, Puppet Forge),</li>
+        <li>other people should maintain it with different permissions.</li>
+      </ul>
+    </div>
+  </div>
+  <p>Organisation-specific glue code, like roles and profiles, usually stays in the control repo.
+    Code Manager deletes everything in the module directory that is not listed in the Puppetfile,
+    so never install modules there by hand.</p>
+
+<pre><code># Puppetfile in the control repo
+mod 'puppetlabs-apache', '12.3.1'          # from the Forge
+mod 'pupexa',
+  git:    'https://github.com/mrcmn/pupexa.git',
+  branch: 'production'                     # from its own Git repo</code></pre>
+
+  <div class="pupexa"><strong>In PupExa</strong>
+    PupExa is a separate module repo so that it can be used in any lab or customer control repo.
+    See the <a href="https://github.com/mrcmn/pupexa/blob/production/README.md">README</a> for the Puppetfile entries.
+  </div>
+  <div class="docs"><strong>Official documentation</strong>
+    <ul>
+      <li><a href="https://help.puppet.com/pe/current/topics/managing_puppet_code.htm">Managing and deploying Puppet code</a> ·
+          <a href="https://help.puppet.com/pe/current/topics/code_mgr.htm">Managing code with Code Manager</a> ·
+          <a href="https://help.puppet.com/pe/current/topics/puppetfile_manage_modules.htm">Managing modules with a Puppetfile</a></li>
+    </ul>
+  </div>
+</section>
+
+<!-- 4 ─────────────────────────────────────────────────────────── -->
+<section id="data-manifests">
+  <h2><span class="num">4</span>Data vs. manifests: separate code and data</h2>
+  <p>A module keeps <strong>logic</strong> and <strong>values</strong> in different places:</p>
+  <table>
+    <tr><th>Directory</th><th>Contains</th><th>Answers the question</th></tr>
+    <tr><td><code>manifests/</code></td><td>Puppet code: classes and resources (<code>.pp</code>)</td><td><em>How</em> is something configured?</td></tr>
+    <tr><td><code>data/</code></td><td>Hiera data in YAML, controlled by <code>hiera.yaml</code></td><td><em>Which values</em> are used, e.g. per OS or per node?</td></tr>
+  </table>
+  <p>Why this helps:</p>
+  <ul>
+    <li>The same code works for different operating systems, sites or customers. Only the data changes.</li>
+    <li>Values can be changed without touching the logic, which means less risk.</li>
+    <li>Code becomes easier to read and to reuse.</li>
+  </ul>
+
+  <div class="pupexa"><strong>In PupExa</strong>
+    The profile <a href="https://github.com/mrcmn/pupexa/blob/production/manifests/profile/lin_webpage.pp">lin_webpage.pp</a>
+    only declares parameters. The values come from
+    <a href="https://github.com/mrcmn/pupexa/blob/production/data/common.yaml">data/common.yaml</a> and
+    <a href="https://github.com/mrcmn/pupexa/tree/production/data/os">data/os/*.yaml</a>, so Debian, RedHat and Windows
+    each get their own heading text.
+  </div>
+</section>
+
+<!-- 5 ─────────────────────────────────────────────────────────── -->
+<section id="classes-resources">
+  <h2><span class="num">5</span>Classes vs. resources</h2>
+  <div class="two-col">
+    <div class="card">
+      <h4>Resource: the smallest unit</h4>
+      <p>One thing on the node: a file, a package, a service, a user.
+        Every resource has a <em>type</em>, a <em>title</em> and <em>attributes</em>.</p>
+<pre><code>file { '/var/www/html/index.html':
+  ensure  => file,
+  content => 'Hello World!',
+}</code></pre>
+    </div>
+    <div class="card">
+      <h4>Class: a named group of resources</h4>
+      <p>Bundles everything that belongs together, can take parameters, and is added to a node with
+        <code>include</code>. A class exists only once per node.</p>
+<pre><code>class pupexa::profile::apache {
+  class { 'apache': }
+}
+include pupexa::profile::apache</code></pre>
+    </div>
+  </div>
+  <p><strong>When do I need what?</strong> Resources are the building blocks, but you always put them
+    inside a class. Anything you want to assign to a node or reuse becomes a class.
+    If you need the same group of resources several times on one node (for example several virtual
+    hosts), use a <em>defined type</em>.</p>
+
+  <h3>Three ways to fill a file</h3>
+  <table>
+    <tr><th>Attribute</th><th>Content comes from</th><th>PupExa example</th></tr>
+    <tr><td><code>content =&gt; $variable</code></td><td>a value, e.g. from Hiera</td><td>heading text in <code>data/os/*.yaml</code></td></tr>
+    <tr><td><code>source =&gt; 'puppet:///modules/…'</code></td><td>a static file in <code>files/</code></td><td><a href="https://github.com/mrcmn/pupexa/blob/production/files/style.css">files/style.css</a></td></tr>
+    <tr><td><code>content =&gt; epp('…')</code></td><td>a template with placeholders in <code>templates/</code></td><td><a href="https://github.com/mrcmn/pupexa/blob/production/templates/webpage.html.epp">templates/webpage.html.epp</a></td></tr>
+  </table>
+
+  <div class="docs"><strong>Official documentation</strong>
+    <ul>
+      <li><a href="https://help.puppet.com/core/current/Content/PuppetCore/intro_puppet_language_and_code.htm">Puppet language overview</a> ·
+          <a href="https://help.puppet.com/core/current/Content/PuppetCore/puppet_language.htm">The Puppet language</a> ·
+          <a href="https://help.puppet.com/core/current/Content/PuppetCore/resource_types.htm">Resource types</a> ·
+          <a href="https://help.puppet.com/core/current/Content/PuppetCore/modules.htm">Modules</a></li>
+    </ul>
+  </div>
+</section>
+
+<!-- 6 ─────────────────────────────────────────────────────────── -->
+<section id="roles-profiles">
+  <h2><span class="num">6</span>Roles vs. profiles</h2>
+  <p>Roles and profiles are not a Puppet feature but a proven design pattern.
+    They add two layers between the node and the component modules:</p>
+  <div class="flow">
+    <span class="step">Node</span><span class="arrow">→</span>
+    <span class="step"><strong>Role</strong>: what the node is</span><span class="arrow">→</span>
+    <span class="step"><strong>Profiles</strong>: how a technology is set up</span><span class="arrow">→</span>
+    <span class="step"><strong>Component modules</strong>: apache, iis, firewall, …</span>
+  </div>
+  <table>
+    <tr><th></th><th>Role</th><th>Profile</th></tr>
+    <tr><td><strong>Describes</strong></td><td>The business purpose, e.g. “web application server”</td><td>One technology stack, e.g. “Apache with our web page”</td></tr>
+    <tr><td><strong>Contains</strong></td><td>Only <code>include</code> statements for profiles</td><td>Component modules, resources, your own settings</td></tr>
+    <tr><td><strong>Parameters</strong></td><td>None</td><td>Yes, values come from Hiera</td></tr>
+    <tr><td><strong>Rule of thumb</strong></td><td>Each node gets exactly one role</td><td>A profile can be used in many roles</td></tr>
+  </table>
+
+  <div class="pupexa"><strong>In PupExa</strong>
+    The role <a href="https://github.com/mrcmn/pupexa/blob/production/manifests/role/webapp.pp">role::webapp</a> includes the
+    <a href="https://github.com/mrcmn/pupexa/tree/production/manifests/profile">profiles</a> for firewall, web server and web page,
+    for Linux or Windows depending on the OS. The maintenance profile applies to all operating systems.
+    <br><span class="note">PupExa is simplified for training: in real setups, roles and profiles usually live in the control repo under <code>site-modules/</code>.</span>
+  </div>
+  <div class="docs"><strong>Official documentation</strong>
+    <ul>
+      <li><a href="https://help.puppet.com/pe/current/topics/designing_system_configs_roles_and_profiles.htm">Designing system configs (roles and profiles)</a></li>
+    </ul>
+  </div>
+</section>
+
+<!-- 7 ─────────────────────────────────────────────────────────── -->
+<section id="hiera">
+  <h2><span class="num">7</span>How Hiera works</h2>
+  <p>Hiera is Puppet’s built-in key-value lookup. It searches a <strong>hierarchy</strong> of data
+    files from the most specific to the most general level and uses the first value it finds.
+    Facts in the file paths decide which files apply to a node.</p>
+
+<pre><code># hiera.yaml in PupExa
+hierarchy:
+  - name: 'OS family'
+    path: 'os/%{facts.os.family}.yaml'   # e.g. os/Debian.yaml (specific)
+  - name: 'Common defaults'
+    path: 'common.yaml'                  # fallback for all nodes (general)</code></pre>
+
+  <p>There are three layers of Hiera data: <strong>global</strong>, <strong>environment</strong>
+    (control repo) and <strong>module</strong>. A value in the environment overrides the module default.</p>
+
+  <h3>Three ways to get data</h3>
+  <ul>
+    <li><strong>Automatic parameter lookup:</strong> for a class parameter, Puppet looks for the key
+      <code>&lt;class&gt;::&lt;parameter&gt;</code>, for example <code>pupexa::profile::lin_webpage::webcontent</code>.
+      No extra code needed. This is the most common way.</li>
+    <li><strong><code>lookup()</code> function:</strong> reads a key explicitly in Puppet code and can merge values from several levels.</li>
+    <li><strong><code>puppet lookup</code> command:</strong> tests a lookup on the command line. With <code>--explain</code> you see which file delivered the value.</li>
+  </ul>
+<pre><code>puppet lookup --node ubu1.lab --explain pupexa::profile::lin_webpage::webcontent</code></pre>
+
+  <div class="pupexa"><strong>In PupExa</strong>
+    The <a href="https://github.com/mrcmn/pupexa/blob/production/README.md">README</a> also shows classification with Hiera:
+    <code>site.pp</code> uses <code>lookup('classes', …)</code> and includes every class listed for a node in
+    <code>data/nodes/&lt;certname&gt;.yaml</code>.
+  </div>
+  <div class="docs"><strong>Official documentation</strong>
+    <ul>
+      <li><a href="https://help.puppet.com/core/current/Content/PuppetCore/hiera_hierarchies.htm">Hiera hierarchies</a> ·
+          <a href="https://help.puppet.com/core/current/Content/PuppetCore/puppet_lookup.htm">The lookup function</a> ·
+          <a href="https://help.puppet.com/core/current/Content/PuppetCore/using_puppet_lookup.htm">The puppet lookup command</a></li>
+    </ul>
+  </div>
+</section>
+
+<!-- 8 ─────────────────────────────────────────────────────────── -->
+<section id="facts">
+  <h2><span class="num">8</span>Custom facts vs. trusted facts</h2>
+  <p>Facts are information about a node. The agent collects them before every run, and you use them in
+    code, templates and Hiera paths.</p>
+  <table>
+    <tr><th>Type</th><th>Source</th><th>Access</th><th>Can the node change it?</th></tr>
+    <tr><td><strong>Core facts</strong></td><td>Built into Facter: OS, network, memory, …</td><td><code>$facts['os']['family']</code></td><td>Yes, it reports them itself</td></tr>
+    <tr><td><strong>Custom facts</strong></td><td>Your own Ruby code in <code>lib/facter/</code></td><td><code>$facts['my_fact']</code></td><td>Yes</td></tr>
+    <tr><td><strong>External facts</strong></td><td>YAML/JSON files or scripts in <code>facts.d/</code></td><td><code>$facts['my_fact']</code></td><td>Yes</td></tr>
+    <tr><td><strong>Trusted facts</strong></td><td>The node’s signed certificate (certname, extensions)</td><td><code>$trusted['certname']</code></td><td><strong>No</strong></td></tr>
+  </table>
+  <ul>
+    <li>Normal facts are self-reported. Do not base security decisions on them.</li>
+    <li>Trusted facts come from the certificate signed by the CA and cannot be faked by the node.
+      Use them for node-specific data (<code>data/nodes/%{trusted.certname}.yaml</code>) or roles
+      stored in certificate extensions (e.g. <code>pp_role</code>).</li>
+    <li>Custom and external facts of <em>all</em> modules are copied to <em>all</em> agents (pluginsync).
+      Make sure they work, or are confined, on every OS.</li>
+    <li>Since Puppet 8, old flat “legacy” facts such as <code>memoryfree_mb</code> are switched off by default.
+      Use structured facts instead.</li>
+  </ul>
+
+  <div class="pupexa"><strong>In PupExa</strong>
+    <ul>
+      <li>Custom fact <a href="https://github.com/mrcmn/pupexa/blob/production/lib/facter/pupexa_maintenance_mode.rb">pupexa_maintenance_mode</a>
+        and the exercise <a href="https://github.com/mrcmn/pupexa/blob/production/pupexa_maintenance_mode.md">pupexa_maintenance_mode.md</a>.</li>
+      <li>Trusted fact: <a href="https://github.com/mrcmn/pupexa/blob/production/manifests/profile/maintenance.pp">profile::maintenance</a> uses <code>$trusted['certname']</code> in its message.</li>
+    </ul>
+  </div>
+  <div class="docs"><strong>Official documentation</strong>
+    <ul>
+      <li><a href="https://help.puppet.com/core/current/Content/PuppetCore/custom_facts.htm">Custom facts overview</a> ·
+          <a href="https://help.puppet.com/core/current/Content/PuppetCore/fact_overview.htm">Writing custom facts</a> ·
+          <a href="https://help.puppet.com/core/current/Content/PuppetCore/facter.htm">Facter</a></li>
+      <li><a href="https://help.puppet.com/core/current/Content/PuppetCore/lang_facts_builtin_variables.htm">Built-in variables (incl. trusted facts)</a></li>
+    </ul>
+  </div>
+</section>
+
+<!-- 9 ─────────────────────────────────────────────────────────── -->
+<section id="lab">
+  <h2><span class="num">9</span>Build your own PE test lab</h2>
+  <p>The best way to learn is a small lab of your own. PE can manage up to 10 nodes free of
+    charge, without a license key. The PupExa repository has two step-by-step guides for a lab on
+    Windows 11 with Hyper-V and Multipass:</p>
+  <ol>
+    <li><a href="https://github.com/mrcmn/pupexa/blob/production/docs/01-PE2026-Multipass-Guide.md">PE 2026 on Ubuntu 26.04 with Multipass</a>:
+      primary server <code>pe1</code> and an agent VM, in about 45–60 minutes.</li>
+    <li><a href="https://github.com/mrcmn/pupexa/blob/production/docs/02-GitLab-CodeManager-Multipass.md">GitLab CE and Code Manager</a>:
+      adds a GitLab VM with a control repo and a webhook, so that a <code>git push</code> deploys your code automatically.</li>
+  </ol>
+  <p>After that, add PupExa to the Puppetfile, classify <code>pupexa::role::webapp</code>, and you can
+    follow every example in this handout.</p>
+  <div class="docs"><strong>Official documentation</strong>
+    <ul>
+      <li><a href="https://help.puppet.com/pe/current/topics/installing.htm">Install PE</a> ·
+          <a href="https://help.puppet.com/pe/current/topics/add_content.htm">Add code and set up Code Manager</a></li>
+    </ul>
+  </div>
+</section>
+
+<!-- 10 ────────────────────────────────────────────────────────── -->
+<section id="training">
+  <h2><span class="num">10</span>Official training</h2>
+  <p>Puppet offers a structured learning path. All courses are listed at
+    <a href="https://www.puppet.com/courses">puppet.com/courses</a>. You need to register on the
+    training site to take them.</p>
+  <table>
+    <tr><th>Course</th><th>Topic</th><th>Cost</th></tr>
+    <tr><td>PE101</td><td>Deploy &amp; Discover</td><td rowspan="3">Free as on-demand “Watch &amp; Learn” version</td></tr>
+    <tr><td>PE201</td><td>Design &amp; Manage</td></tr>
+    <tr><td>PE301</td><td>Develop &amp; Maintain</td></tr>
+    <tr><td>PE401</td><td>Extend Capability</td><td rowspan="3">Paid (on demand or instructor-led), highly recommended as the next step</td></tr>
+    <tr><td>PE502</td><td>Test &amp; Deliver</td></tr>
+    <tr><td>PE601</td><td>Automate at Scale</td></tr>
+  </table>
+  <p>There are also short free courses, for example <em>Why Roles &amp; Profiles?</em>,
+    <em>Puppet Enterprise Console Overview</em> and <em>Puppet Testing for Busy People</em>.
+    The 101–301 courses are also available as paid versions with hands-on labs.</p>
+</section>
+
+<footer>
+  <p><strong>More resources:</strong>
+    <a href="https://help.puppet.com/">Puppet documentation</a> ·
+    <a href="https://forge.puppet.com/">Puppet Forge</a> ·
+    <a href="https://github.com/mrcmn/pupexa">PupExa on GitHub</a></p>
+  <p>PupExa is a deliberately simplified training module and does not follow every style guide.
+    Links to the documentation always point to the latest (“current”) version of the PE, Puppet Core
+    and Bolt documentation. This handout was written in December 2026.</p>
+</footer>
+
+</div>
+</body>
+</html>
